@@ -37,6 +37,9 @@ def build_llm(
         model=model_name,
         temperature=temperature,
         model_kwargs={"top_p": top_p},
+        # gpt-oss is a reasoning model; low effort keeps token use and latency
+        # down on Groq's free plan.
+        reasoning_effort="low",
     )
 
 
