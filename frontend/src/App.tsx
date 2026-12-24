@@ -14,6 +14,14 @@ interface Message {
   sources?: Source[]
 }
 
+// The model marks emphasis with **text**; show it as bold. Splitting on a
+// capture group puts the emphasised parts at the odd indexes.
+function renderBold(text: string) {
+  return text
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => (i % 2 === 1 ? <strong key={i}>{part}</strong> : part))
+}
+
 function App() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
@@ -159,7 +167,11 @@ function App() {
         {messages.map((message, i) => (
           <div key={i} className={`message ${message.role}`}>
             <div className="bubble">
-              <p>{message.content}</p>
+              <p>
+                {message.role === 'assistant'
+                  ? renderBold(message.content)
+                  : message.content}
+              </p>
               {message.sources && message.sources.length > 0 && (
                 <div className="sources">
                   {message.sources.map((s, j) => (
