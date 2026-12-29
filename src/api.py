@@ -87,7 +87,12 @@ def status():
 def upload(file: UploadFile = File(...)):
     global active_pipeline, active_source
 
-    if not file.filename or not file.filename.lower().endswith(".pdf"):
+    # The filename comes from the client and may contain directory parts
+    # ("../../x.pdf", "/etc/x.pdf"), so keep only the final component. Backslashes
+    # are normalised first so Windows-style paths are stripped too.
+    filename = Path((file.filename or "").replace("\\", "/")).name
+
+    if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
 
     # The previous upload's source file is safe to delete outright (nothing
@@ -101,7 +106,7 @@ def upload(file: UploadFile = File(...)):
     shutil.rmtree(UPLOAD_DIR, ignore_errors=True)
     Path(UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
 
-    dest_path = Path(UPLOAD_DIR) / file.filename
+    dest_path = Path(UPLOAD_DIR) / filename
     with open(dest_path, "wb") as f:
         shutil.copyfileobj(file.file, f)
 
@@ -121,10 +126,10 @@ def upload(file: UploadFile = File(...)):
         )
 
     active_pipeline = new_pipeline
-    active_source = file.filename
+    active_source = filename
 
     return {
-        "filename": file.filename,
+        "filename": filename,
         "chunks_indexed": len(new_pipeline.retriever.chunks),
     }
 

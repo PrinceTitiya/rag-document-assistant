@@ -1,44 +1,33 @@
-import os
-from langchain_huggingface import HuggingFaceEndpointEmbeddings
+# src/embedding_manager.py
+
+from langchain_huggingface import HuggingFaceEmbeddings
+
 
 class EmbeddingManager:
     """
     Manages embedding model initialization.
 
-    Uses the Hugging Face hosted Inference API (not a local download): the
-    model runs on Hugging Face's servers and is called over the network,
-    authenticated with HUGGING_FACE_TOKEN. This keeps the pipeline free of
-    large local model downloads while still allowing a stronger embedding
-    model than a small local one.
+    Runs a small sentence-transformer model on this machine: no API token,
+    credits or per-call cost. The model is downloaded from Hugging Face on
+    first use and read from the local cache after that.
     """
 
     def __init__(
         self,
-        model_name: str = "BAAI/bge-base-en-v1.5",
+        model_name: str = "BAAI/bge-small-en-v1.5",
     ):
         self.model_name = model_name
 
 
-    def get_embedding_model(self) -> HuggingFaceEndpointEmbeddings:
+    def get_embedding_model(self) -> HuggingFaceEmbeddings:
         """
-        Initialize and return embedding model, backed by the Hugging Face
-        Inference API.
+        Initialize and return the local embedding model.
 
         Returns:
-            HuggingFaceEndpointEmbeddings
+            HuggingFaceEmbeddings
         """
 
-        token = os.getenv("HUGGING_FACE_TOKEN")
-
-        if not token:
-            raise ValueError(
-                "HUGGING_FACE_TOKEN is not set. Add HUGGING_FACE_TOKEN=your_token_here "
-                "to a .env file in the project root (see README.md)."
-            )
-
-        embedding_model = HuggingFaceEndpointEmbeddings(
-            model=self.model_name,
-            huggingfacehub_api_token=token,
+        return HuggingFaceEmbeddings(
+            model_name=self.model_name,
+            encode_kwargs={"normalize_embeddings": True},
         )
-
-        return embedding_model
