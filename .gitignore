@@ -9,3 +9,9 @@ data/vectorstore
 data/uploads
 data/uploads_vectorstore
 .DS_Store
+
+# evaluation output
+eval/results.csv
+eval/answers.csv
+eval/llm_cache.json
+eval/answers.previous.csv
